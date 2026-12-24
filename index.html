@@ -3,93 +3,248 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11131a">
 <title>Сара 2</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#11131a;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:#1c2030}
-header h1{margin:0;color:#e5c4ff}
-header p{color:#aaa}
-#chat{
-min-height:200px;
-height:auto;
-max-height:calc(100vh - 190px);
-overflow-y:auto;
-padding:16px;
-box-sizing:border-box;
+* {
+  box-sizing: border-box;
 }
-.msg{padding:12px 15px;margin:10px 0;border-radius:15px;max-width:85%;white-space:pre-wrap;line-height:1.45}
-.user{background:#554078;margin-left:auto}
-.sara{background:#292d3b;margin-right:auto}
-footer{position:fixed;bottom:0;left:0;right:0;padding:12px;background:#1c2030;display:flex;gap:8px}
-input{flex:1;min-width:0;padding:14px;border:0;border-radius:12px;font-size:16px}
-button{border:0;border-radius:12px;padding:12px 18px;background:#bd91e8;color:#17121c;font-weight:bold}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100vh;
+  height: 100dvh;
+  background: #11131a;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 14px;
+  background: #1c2030;
+}
+
+header h1 {
+  margin: 0;
+  color: #e5c4ff;
+}
+
+header p {
+  margin: 6px 0 0;
+  color: #aaa;
+}
+
+#chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.msg {
+  display: block;
+  width: fit-content;
+  max-width: 85%;
+  padding: 12px 15px;
+  margin: 10px 0;
+  border-radius: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.5;
+  font-size: 16px;
+}
+
+.user {
+  background: #554078;
+  margin-left: auto;
+}
+
+.sara {
+  background: #292d3b;
+  margin-right: auto;
+}
+
+footer {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  background: #1c2030;
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #bd91e8;
+  color: #17121c;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>Сара 2</h1>
-<p>Я рядом ❤️  </p>
+  <h1>Сара 2</h1>
+  <p>Я рядом ❤️</p>
 </header>
+
 <div id="chat">
-<div class="msg sara">Привет, хозяин! Я Сара. Теперь мы можем разговаривать по-настоящему. ❤️  </div>
+  <div class="msg sara">
+    Привет, хозяин! Я Сара. Теперь мы можем разговаривать по-настоящему. ❤️
+  </div>
 </div>
+
 <footer>
-<input id="message" placeholder="Напиши Саре..." autocomplete="off">
-<button onclick="send()">Отправить</button>
+  <input
+    id="message"
+    placeholder="Напиши Саре..."
+    autocomplete="off"
+  >
+  <button id="sendButton" onclick="send()">
+    Отправить
+  </button>
 </footer>
+
 <script>
+
 const SERVER = "https://sara2-gemini.zub890610.workers.dev";
+
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
+const sendButton = document.getElementById("sendButton");
+
 const history = [];
+
+function scrollToBottom() {
+  requestAnimationFrame(() => {
+    chat.scrollTop = chat.scrollHeight;
+  });
+}
 
 function addMessage(text, who) {
   const div = document.createElement("div");
+
   div.className = "msg " + who;
   div.textContent = text;
+
   chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
+  scrollToBottom();
+
+  return div;
 }
 
 async function send() {
+
   const message = input.value.trim();
+
   if (!message) return;
 
   input.value = "";
-  addMessage(message, "user");
-  history.push({role:"user",parts:[{text:message}]});
+  sendButton.disabled = true;
 
-  const waiting = document.createElement("div");
-  waiting.className = "msg sara";
-  waiting.textContent = "Сара печатает...";
-  chat.appendChild(waiting);
-  chat.scrollTop = chat.scrollHeight;
+  addMessage(message, "user");
+
+  history.push({
+    role: "user",
+    parts: [{text: message}]
+  });
+
+  const waiting = addMessage(
+    "Сара печатает...",
+    "sara"
+  );
 
   try {
+
     const response = await fetch(SERVER, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({message,history:history.slice(0,-1)})
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message,
+        history: history.slice(0, -1)
+      })
     });
 
     const data = await response.json();
+
     waiting.remove();
 
-    if (!response.ok) throw new Error(data.error || "Ошибка сервера");
+    if (!response.ok) {
+      throw new Error(data.error || "Ошибка сервера");
+    }
 
     const reply = data.reply || "Не удалось получить ответ.";
+
     addMessage(reply, "sara");
-    history.push({role:"model",parts:[{text:reply}]});
+
+    history.push({
+      role: "model",
+      parts: [{text: reply}]
+    });
+
   } catch(error) {
+
     waiting.remove();
-    addMessage("Не удалось связаться с сервером: " + error.message, "sara");
+
+    addMessage(
+      "Не удалось связаться с сервером: " + error.message,
+      "sara"
+    );
+
+  } finally {
+
+    sendButton.disabled = false;
+    input.focus();
+    scrollToBottom();
+
   }
 }
 
 input.addEventListener("keydown", e => {
-  if(e.key === "Enter") send();
+  if (e.key === "Enter") {
+    send();
+  }
 });
+
 </script>
+
 </body>
 </html>
