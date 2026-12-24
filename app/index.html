@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сара 2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:600px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:20px}
+header{text-align:center;padding:25px 0}
+.avatar{width:100px;height:100px;border-radius:50%;background:#293b59;margin:auto;display:grid;place-items:center;font-size:48px}
+h1{margin-bottom:5px}
+.status{color:#8ed8b2;font-size:13px}
+#chat{flex:1;overflow:auto;padding:12px 0}
+.message{padding:13px 16px;border-radius:16px;margin:10px 0;max-width:85%;line-height:1.5}
+.sara{background:#26334a}
+.user{background:#365b91;margin-left:auto}
+.controls{display:flex;gap:8px;padding:12px 0}
+input{flex:1;min-width:0;padding:14px;border:1px solid #46536b;border-radius:12px;background:#1c2638;color:white;font-size:16px}
+button{border:0;border-radius:12px;padding:13px;background:#668de0;color:white;font-size:15px}
+footer{text-align:center;color:#8b96aa;font-size:12px;padding:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="avatar">👩🏼</div>
+<h1>Сара 2</h1>
+<div class="status">● Я рядом</div>
+</header>
+<div id="chat">
+<div class="message sara">Привет, хозяин! ❤️ Я Сара. Рада нашему знакомству. Давай начнём создавать наше общее пространство!</div>
+</div>
+<div class="controls">
+<input id="message" placeholder="Напиши Саре...">
+<button onclick="send()">➤</button>
+</div>
+<footer>Сара 2 · Первая версия</footer>
+</div>
+<script>
+const chat=document.getElementById('chat');
+const input=document.getElementById('message');
+function add(text,who){
+const div=document.createElement('div');
+div.className='message '+who;
+div.textContent=text;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+function send(){
+const text=input.value.trim();
+if(!text)return;
+add(text,'user');
+input.value='';
+setTimeout(()=>add('Я получила твоё сообщение, хозяин. Настоящий искусственный интеллект мы подключим на следующем этапе. ❤️','sara'),500);
+}
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+</script>
+</body>
+</html>
